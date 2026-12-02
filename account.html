@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn PSV</title>
+<link rel="icon" href="https://www.psv.nl/upload/555ded0f-e958-4d10-963d-7936031222cd_PSV_logo_color.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+
+<!-- CUSTOMER-SPECIFIC REGION: header and footer markup imitates the prospect's site. Replace freely; keep the ids. -->
+<div class="utility">
+  <div class="wrap">
+    <div class="langs" id="langs"></div>
+    <div class="links">
+      <a href="#" id="utility-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span data-i18n="logout">Log out</span></a>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img data-logo src="assets/logo-placeholder.svg" alt="" onerror="this.onerror=null;this.src='assets/logo-placeholder.svg'"><span data-brand>Brand</span></a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="header-actions">
+      <div class="user-chip"><span class="avatar" id="chip-initials"></span><span><span class="u-name" id="chip-name"></span><br><span class="u-sub" id="chip-sub"></span></span></div>
+      <button class="btn btn-ghost" type="button" id="logout-btn" data-i18n="logout">Log out</button>
+    </div>
+  </div>
+</header>
+
+<section class="account-hero">
+  <div class="wrap">
+    <span class="avatar" id="hero-initials"></span>
+    <div>
+      <h1 id="hero-title"></h1>
+      <div class="meta" id="hero-meta"></div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-light" type="button" data-open-messenger><span data-i18n="askAssistant">Ask the assistant</span></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap account-layout">
+  <aside class="subnav" aria-label="Account"><ul id="subnav"></ul></aside>
+  <div class="stack">
+    <div class="stack" id="content"></div>
+    <!-- CUSTOMER CONTENT START: add the prospect's own account widgets (tickets, orders, plans, appointments) as static HTML or build them from the persona's data. -->
+
+    <!-- CUSTOMER CONTENT END -->
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom"><span data-footer-note></span></div>
+  </div>
+</footer>
+<!-- END CUSTOMER-SPECIFIC REGION -->
+
+<script src="persona_jwt.js"></script>
+<script src="demo.config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/help-drawer.js"></script>
+<script>
+(function () {
+  var site = window.DemoSite;
+  if (!site) return;
+  var key = site.currentPersona();
+  if (!key) return;
+  var me = site.PERSONAS[key];
+  var esc = site.esc, L = site.L, t = site.t;
+  site.applyPage('account');
+
+  document.getElementById('chip-initials').textContent = me.initials;
+  document.getElementById('chip-name').textContent = me.name;
+  document.getElementById('chip-sub').textContent = L(me.subtitle);
+  document.getElementById('hero-initials').textContent = me.initials;
+  document.getElementById('hero-title').textContent = (t('welcome') || 'Welcome back, {name}').replace('{name}', site.firstName(key));
+  document.getElementById('hero-meta').textContent = me.email + (me.subtitle ? ' · ' + L(me.subtitle) : '');
+
+  var acct = site.config.account || {};
+  document.getElementById('subnav').innerHTML = (acct.subnav || []).map(function (s) {
+    return '<li><a href="#" onclick="return false"' + (s.active ? ' class="active"' : '') + '>' + esc(L(s.label)) + '</a></li>';
+  }).join('');
+
+  var html = '';
+  if (me.alert) {
+    html += '<div class="alert ' + esc(me.alert.kind || 'warn') + '"><span><b>' + esc(L(me.alert.title)) + '</b><span class="t">' + esc(L(me.alert.text)) + '</span></span>' +
+      (me.alert.ask ? '<button class="btn btn-outline" type="button" data-say="' + esc(L(me.alert.ask)) + '">' + esc(t('askAboutThis') || 'Ask about this') + '</button>' : '') + '</div>';
+  }
+  html += '<section class="card"><div class="card-head"><h2>' + esc(t('yourDetails') || 'Your details') + '</h2></div><div class="kv-grid">' +
+    [{ label: 'Email', value: me.email }].concat(me.profile || []).map(function (r) {
+      return '<div><span class="k">' + esc(L(r.label)) + '</span><span class="v">' + esc(L(r.value)) + '</span></div>';
+    }).join('') + '</div></section>';
+
+  var recs = me.records || [];
+  html += '<section class="card"><div class="card-head"><h2>' + esc(t('recentActivity') || 'Recent activity') + '</h2></div>' +
+    (recs.length ? '<table class="records"><tbody>' + recs.map(function (r) {
+      return '<tr><td class="mono">' + esc(r.ref) + '<span class="sub">' + esc(L(r.detail)) + '</span></td><td>' + esc(L(r.title)) + '</td>' +
+        '<td>' + esc(r.amount || '') + '</td><td><span class="chip ' + esc(r.kind || 'ok') + '">' + esc(L(r.status)) + '</span></td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="empty">' + esc(t('noActivity') || 'Nothing here yet.') + '</div>') + '</section>';
+
+  html += '<section class="card"><div class="card-head"><h2>' + esc(t('quickActions') || 'Quick actions') + '</h2></div><div class="quick">' +
+    '<button type="button" data-open-messenger>' + esc(t('askAssistant') || 'Ask the assistant') + '<span>' + esc(t('askAssistantSub') || '') + '</span></button></div></section>';
+
+  document.getElementById('content').innerHTML = html;
+
+  document.querySelectorAll('[data-open-messenger]').forEach(function (b) { b.addEventListener('click', site.show); });
+  document.querySelectorAll('[data-say]').forEach(function (b) { b.addEventListener('click', function () { site.say(b.dataset.say); }); });
+  document.getElementById('logout-btn').addEventListener('click', site.signOut);
+  document.getElementById('utility-logout').addEventListener('click', function (e) { e.preventDefault(); site.signOut(); });
+})();
+</script>
+</body>
+</html>

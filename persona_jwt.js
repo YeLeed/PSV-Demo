@@ -1,0 +1,2 @@
+// Signed identities for made-up demo personas. They work only on this demo site and expire on 2027-03-02.
+window.PERSONA_JWTS = {"sanne": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiVEMtMjA0ODcxIiwiZW1haWwiOiJzYW5uZS5qYW5zZW5AZXhhbXBsZS5jb20iLCJuYW1lIjoiU2FubmUgSmFuc2VuIiwiZXhwIjoxODAzOTgzNzIwfQ.-fMv0MyK0VKfkpetIyq3bkM8BKVm4wrR2zU8j-f3j1w", "daan": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiVEMtMzE4NTUyIiwiZW1haWwiOiJkYWFuLmRldnJpZXNAZXhhbXBsZS5jb20iLCJuYW1lIjoiRGFhbiBkZSBWcmllcyIsImV4cCI6MTgwMzk4MzcyMH0.zXoqxbefJWk_dyB2BEzyoBBOQ0kChtpkrw5oZ9gwhHI"};
